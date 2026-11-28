@@ -24,6 +24,7 @@ Recommended:
 
 - [ ]   Standalone
 - [ ]   Badge
+- [ ]   Prime Mark IV
 - [ ]   Prime Mark III
 - [ ]   Prime Mark II
 - [ ]   Dongle
@@ -31,10 +32,13 @@ Recommended:
 - [ ]   SkyView Pico
 - [ ]   Uni
 - [ ]   Ham
-- [ ]   Card
 - [ ]   Card Mark III
+- [ ]   Card Mark II
+- [ ]   Card
 - [ ]   Concorde
+- [ ]   Stylus
 - [ ]   Retro Mark II
+- [ ]   Nodara
 - [ ]   Handheld
 - [ ]   Airventure
 - [ ]   Solaris
