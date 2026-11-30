@@ -882,7 +882,15 @@ class LR2021: public LRxxxx {
       \returns \ref status_codes
     */
     int16_t getOokRxStats(uint16_t* packetRx, uint16_t* crcError, uint16_t* lenError);
-    
+
+    /*!
+      \brief Set the size of Rx/Tx FIFO.
+      \param rx Whether to modify Rx (true) or Tx (false) FIFO.
+      \param size Size to set in bytes, maximum of 1024.
+      \returns \ref status_codes
+    */
+    int16_t setFifoSize(bool rx, size_t size);
+
 #if !RADIOLIB_GODMODE && !RADIOLIB_LOW_LEVEL
   protected:
 #endif

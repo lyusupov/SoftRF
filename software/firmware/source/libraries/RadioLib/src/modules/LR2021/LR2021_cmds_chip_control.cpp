@@ -341,4 +341,31 @@ int16_t LR2021::getPramVersion(uint16_t* version) {
   return(state);
 }
 
+int16_t LR2021::setFifoSize(bool rx, size_t size) {
+  // set the base
+  uint32_t fifo_base = rx ? RADIOLIB_LR2021_RX_FIFO_BASE_ADDR : RADIOLIB_LR2021_TX_FIFO_BASE_ADDR;
+  int16_t state = this->writeRegMem32(rx ? RADIOLIB_LR2021_REG_RX_FIFO_BASE : RADIOLIB_LR2021_REG_TX_FIFO_BASE, &fifo_base, 1);
+  RADIOLIB_ASSERT(state);
+
+  // set the size
+  // Rx and Tx FIFO sizes are "coded" differently in the official driver,
+  // and seem to suggest different size limits
+  uint32_t fifo_size;
+  if(rx) {
+    if((size < 24) || (size > 1024)) {
+      return(RADIOLIB_ERR_PACKET_TOO_LONG);
+    }
+    fifo_size = size - 24;
+  } else {
+    if((size < 4) || (size > 1024)) {
+      return(RADIOLIB_ERR_PACKET_TOO_LONG);
+    }
+    fifo_size = size - 4;
+  }
+  state = this->writeRegMem32(rx ? RADIOLIB_LR2021_REG_RX_FIFO_SIZE : RADIOLIB_LR2021_REG_TX_FIFO_SIZE, &fifo_size, 1);
+
+  //! \todo [LR2021] Implement FIFO config retention through sleep mode
+  return(state);
+}
+
 #endif
