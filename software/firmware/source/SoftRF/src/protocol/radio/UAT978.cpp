@@ -32,7 +32,7 @@ const rf_proto_desc_t uat978_proto_desc = {
   .modulation_type = RF_MODULATION_TYPE_2FSK,
   .preamble_type   = UAT978_PREAMBLE_TYPE,
   .preamble_size   = UAT978_PREAMBLE_SIZE,
-  .syncword        = UAT978_SYNCWORD,
+  .syncword        = UAT978_SYNCWORD_ADSB,
   .syncword_size   = UAT978_SYNCWORD_SIZE,
   .net_id          = 0x0000, /* not in use */
   .payload_type    = RF_PAYLOAD_DIRECT,
@@ -48,11 +48,15 @@ const rf_proto_desc_t uat978_proto_desc = {
 
   .air_time        = UAT978_AIR_TIME,
 
+#if defined(USE_TIME_SLOTS)
+  .tm_type         = RF_TIMING_2SLOTS_PPS_SYNC,
+#else
   .tm_type         = RF_TIMING_INTERVAL,
+#endif
   .tx_interval_min = UAT978_TX_INTERVAL_MIN,
   .tx_interval_max = UAT978_TX_INTERVAL_MAX,
-  .slot0           = {0, 0},
-  .slot1           = {0, 0}
+  .slot0           = {  6, 182},
+  .slot1           = {194, 994},
 };
 
 static struct uat_adsb_mdb mdb;
