@@ -7,7 +7,7 @@
 #define SOC_GPIO_PIN_W12_GNSS_RX     39
 #define SOC_GPIO_PIN_W12_GNSS_TX     38
 #define SOC_GPIO_PIN_W12_GNSS_PPS    41
-#define SOC_GPIO_PIN_W12_GNSS_RST    42
+#define SOC_GPIO_PIN_W12_GNSS_RST    42 /* active LOW */
 #define SOC_GPIO_PIN_W12_GNSS_WKE    40
 #define SOC_GPIO_PIN_W12_GNSS_EN     48 /* active LOW */
 
