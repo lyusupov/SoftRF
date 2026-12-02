@@ -61,6 +61,7 @@ DIY, multi-functional, compatible, sub-1 GHz ISM band radio based proximity awar
 * can **receive ADS-B** air traffic
     * 978 UAT
         * [**Uni Edition**](https://github.com/lyusupov/SoftRF/wiki/Uni-Edition)
+        * [**Concorde Edition**](https://github.com/lyusupov/SoftRF/wiki/Concorde-Edition)&nbsp;![](https://github.com/lyusupov/SoftRF/raw/master/documents/images/new-icon.jpg)
         * [**Prime Mark IV**](https://github.com/lyusupov/SoftRF/wiki/Prime-Edition-MkIV) ![](https://github.com/lyusupov/SoftRF/raw/master/documents/images/new-icon.jpg)
         * [**Card  Mark III**](https://github.com/lyusupov/SoftRF/wiki/Card-Edition-MkIII)&nbsp;![](https://github.com/lyusupov/SoftRF/raw/master/documents/images/new-icon.jpg)
     * 1090 ES
