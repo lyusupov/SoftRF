@@ -622,14 +622,14 @@ class LR2021: public LRxxxx {
       \param len Packet length.
       \returns \ref status_codes
     */
-    int16_t fixedPacketLengthMode(uint8_t len = RADIOLIB_LR2021_MAX_PACKET_LENGTH);
+    int16_t fixedPacketLengthMode(uint16_t len = RADIOLIB_LR2021_MAX_PACKET_LENGTH);
 
     /*!
       \brief Set modem in variable packet length mode. Available in GFSK mode only.
       \param maxLen Maximum packet length.
       \returns \ref status_codes
     */
-    int16_t variablePacketLengthMode(uint8_t maxLen = RADIOLIB_LR2021_MAX_PACKET_LENGTH);
+    int16_t variablePacketLengthMode(uint16_t maxLen = RADIOLIB_LR2021_MAX_PACKET_LENGTH);
 
     /*!
       \brief Sets GFSK whitening parameters.
@@ -920,7 +920,7 @@ class LR2021: public LRxxxx {
     int16_t modSetup(float freq, uint8_t modem);
     bool findChip(void);
     int16_t config(uint8_t modem);
-    int16_t setPacketMode(uint8_t mode, uint8_t len);
+    int16_t setPacketMode(uint8_t mode, uint16_t len);
     int16_t startCad(uint8_t symbolNum, uint8_t detPeak, bool fast, uint8_t exitMode, RadioLibTime_t timeout);
 
     // chip control commands
