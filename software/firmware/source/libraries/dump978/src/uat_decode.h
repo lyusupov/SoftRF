@@ -128,7 +128,13 @@ struct uat_adsb_mdb {
 //
 
 void uat_decode_adsb_mdb(uint8_t *frame, struct uat_adsb_mdb *mdb);
-#if defined(ARDUINO)
+#if defined(ARDUINO) && \
+   (defined(ESP8266) || defined(ESP32) || defined(ARDUINO_ARCH_STM32) || \
+    defined(__ASR6501__) || defined(ARDUINO_ARCH_ASR650X) || \
+    defined(__ASR6601__) || defined(ARDUINO_ARCH_ASR6601) || \
+   (defined(ARDUINO_ARCH_NRF52) && !defined(ARDUINO_ARCH_MBED)) || \
+    defined(ARDUINO_ARCH_SILABS) || defined(ARDUINO_ARCH_CH32)  || \
+    defined(ARDUINO_ARCH_NRF54L15CLEAN))
 void uat_display_adsb_mdb(const struct uat_adsb_mdb *mdb);
 #else
 void uat_display_adsb_mdb(const struct uat_adsb_mdb *mdb, FILE *to);
@@ -191,7 +197,13 @@ struct uat_uplink_mdb {
 };
 
 void uat_decode_uplink_mdb(uint8_t *frame, struct uat_uplink_mdb *mdb);
-#if defined(ARDUINO)
+#if defined(ARDUINO) && \
+   (defined(ESP8266) || defined(ESP32) || defined(ARDUINO_ARCH_STM32) || \
+    defined(__ASR6501__) || defined(ARDUINO_ARCH_ASR650X) || \
+    defined(__ASR6601__) || defined(ARDUINO_ARCH_ASR6601) || \
+   (defined(ARDUINO_ARCH_NRF52) && !defined(ARDUINO_ARCH_MBED)) || \
+    defined(ARDUINO_ARCH_SILABS) || defined(ARDUINO_ARCH_CH32)  || \
+    defined(ARDUINO_ARCH_NRF54L15CLEAN))
 void uat_display_uplink_mdb(const struct uat_uplink_mdb *mdb);
 #else
 void uat_display_uplink_mdb(const struct uat_uplink_mdb *mdb, FILE *to);

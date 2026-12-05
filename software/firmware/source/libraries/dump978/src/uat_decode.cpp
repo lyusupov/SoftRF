@@ -44,7 +44,13 @@ static const char *address_qualifier_names[8] = {
     "reserved (7)"
 };    
 
-#if defined(ARDUINO)
+#if defined(ARDUINO) && \
+   (defined(ESP8266) || defined(ESP32) || defined(ARDUINO_ARCH_STM32) || \
+    defined(__ASR6501__) || defined(ARDUINO_ARCH_ASR650X) || \
+    defined(__ASR6601__) || defined(ARDUINO_ARCH_ASR6601) || \
+   (defined(ARDUINO_ARCH_NRF52) && !defined(ARDUINO_ARCH_MBED)) || \
+    defined(ARDUINO_ARCH_SILABS) || defined(ARDUINO_ARCH_CH32)  || \
+    defined(ARDUINO_ARCH_NRF54L15CLEAN))
 #include <Arduino.h>
 
 static void uat_display_hdr(const struct uat_adsb_mdb *mdb)
@@ -192,7 +198,13 @@ static void uat_decode_sv(uint8_t *frame, struct uat_adsb_mdb *mdb)
     }
 }
 
-#if defined(ARDUINO)
+#if defined(ARDUINO) && \
+   (defined(ESP8266) || defined(ESP32) || defined(ARDUINO_ARCH_STM32) || \
+    defined(__ASR6501__) || defined(ARDUINO_ARCH_ASR650X) || \
+    defined(__ASR6601__) || defined(ARDUINO_ARCH_ASR6601) || \
+   (defined(ARDUINO_ARCH_NRF52) && !defined(ARDUINO_ARCH_MBED)) || \
+    defined(ARDUINO_ARCH_SILABS) || defined(ARDUINO_ARCH_CH32)  || \
+    defined(ARDUINO_ARCH_NRF54L15CLEAN))
 static void uat_display_sv(const struct uat_adsb_mdb *mdb)
 {
     if (!mdb->has_sv)
@@ -488,7 +500,13 @@ static const char *emergency_status_names[8] = {
     "reserved"
 };
 
-#if defined(ARDUINO)
+#if defined(ARDUINO) && \
+   (defined(ESP8266) || defined(ESP32) || defined(ARDUINO_ARCH_STM32) || \
+    defined(__ASR6501__) || defined(ARDUINO_ARCH_ASR650X) || \
+    defined(__ASR6601__) || defined(ARDUINO_ARCH_ASR6601) || \
+   (defined(ARDUINO_ARCH_NRF52) && !defined(ARDUINO_ARCH_MBED)) || \
+    defined(ARDUINO_ARCH_SILABS) || defined(ARDUINO_ARCH_CH32)  || \
+    defined(ARDUINO_ARCH_NRF54L15CLEAN))
 static void uat_display_ms(const struct uat_adsb_mdb *mdb)
 {
     if (!mdb->has_ms)
@@ -573,7 +591,13 @@ static void uat_decode_auxsv(uint8_t *frame, struct uat_adsb_mdb *mdb)
     mdb->has_auxsv = 1;
 }    
 
-#if defined(ARDUINO)
+#if defined(ARDUINO) && \
+   (defined(ESP8266) || defined(ESP32) || defined(ARDUINO_ARCH_STM32) || \
+    defined(__ASR6501__) || defined(ARDUINO_ARCH_ASR650X) || \
+    defined(__ASR6601__) || defined(ARDUINO_ARCH_ASR6601) || \
+   (defined(ARDUINO_ARCH_NRF52) && !defined(ARDUINO_ARCH_MBED)) || \
+    defined(ARDUINO_ARCH_SILABS) || defined(ARDUINO_ARCH_CH32)  || \
+    defined(ARDUINO_ARCH_NRF54L15CLEAN))
 static void uat_display_auxsv(const struct uat_adsb_mdb *mdb)
 {
     if (!mdb->has_auxsv)
@@ -670,7 +694,13 @@ void uat_decode_adsb_mdb(uint8_t *frame, struct uat_adsb_mdb *mdb)
     }
 }
 
-#if defined(ARDUINO)
+#if defined(ARDUINO) && \
+   (defined(ESP8266) || defined(ESP32) || defined(ARDUINO_ARCH_STM32) || \
+    defined(__ASR6501__) || defined(ARDUINO_ARCH_ASR650X) || \
+    defined(__ASR6601__) || defined(ARDUINO_ARCH_ASR6601) || \
+   (defined(ARDUINO_ARCH_NRF52) && !defined(ARDUINO_ARCH_MBED)) || \
+    defined(ARDUINO_ARCH_SILABS) || defined(ARDUINO_ARCH_CH32)  || \
+    defined(ARDUINO_ARCH_NRF54L15CLEAN))
 void uat_display_adsb_mdb(const struct uat_adsb_mdb *mdb)
 {
     uat_display_hdr(mdb);
@@ -814,7 +844,13 @@ void uat_decode_uplink_mdb(uint8_t *frame, struct uat_uplink_mdb *mdb)
     }
 }
 
-#if defined(ARDUINO)
+#if defined(ARDUINO) && \
+   (defined(ESP8266) || defined(ESP32) || defined(ARDUINO_ARCH_STM32) || \
+    defined(__ASR6501__) || defined(ARDUINO_ARCH_ASR650X) || \
+    defined(__ASR6601__) || defined(ARDUINO_ARCH_ASR6601) || \
+   (defined(ARDUINO_ARCH_NRF52) && !defined(ARDUINO_ARCH_MBED)) || \
+    defined(ARDUINO_ARCH_SILABS) || defined(ARDUINO_ARCH_CH32)  || \
+    defined(ARDUINO_ARCH_NRF54L15CLEAN))
 static void display_generic_data(uint8_t *data, uint16_t length)
 {
     unsigned i;
@@ -1024,7 +1060,13 @@ static const char *get_fisb_product_format(uint16_t product_id)
     }
 }
 
-#if defined(ARDUINO)
+#if defined(ARDUINO) && \
+   (defined(ESP8266) || defined(ESP32) || defined(ARDUINO_ARCH_STM32) || \
+    defined(__ASR6501__) || defined(ARDUINO_ARCH_ASR650X) || \
+    defined(__ASR6601__) || defined(ARDUINO_ARCH_ASR6601) || \
+   (defined(ARDUINO_ARCH_NRF52) && !defined(ARDUINO_ARCH_MBED)) || \
+    defined(ARDUINO_ARCH_SILABS) || defined(ARDUINO_ARCH_CH32)  || \
+    defined(ARDUINO_ARCH_NRF54L15CLEAN))
 static void uat_display_fisb_frame(const struct fisb_apdu *apdu)
 {
     Serial.printf(
@@ -1227,8 +1269,13 @@ static const char *info_frame_type_names[16] = {
     "TIS-B/ADS-R Service Status"
 };
 
-#if defined(ARDUINO)
-
+#if defined(ARDUINO) && \
+   (defined(ESP8266) || defined(ESP32) || defined(ARDUINO_ARCH_STM32) || \
+    defined(__ASR6501__) || defined(ARDUINO_ARCH_ASR650X) || \
+    defined(__ASR6601__) || defined(ARDUINO_ARCH_ASR6601) || \
+   (defined(ARDUINO_ARCH_NRF52) && !defined(ARDUINO_ARCH_MBED)) || \
+    defined(ARDUINO_ARCH_SILABS) || defined(ARDUINO_ARCH_CH32)  || \
+    defined(ARDUINO_ARCH_NRF54L15CLEAN))
 static void uat_display_uplink_info_frame(const struct uat_uplink_info_frame *frame)
 {
     Serial.printf(
