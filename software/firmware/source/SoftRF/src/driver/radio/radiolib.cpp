@@ -37,11 +37,15 @@ Module *mod;
 
 const rf_proto_desc_t *rl_protocol = &ogntp_proto_desc;
 
+#if !defined(EXCLUDE_UAT978) && defined(ENABLE_UAT_UPLINK)
+#define RADIOLIB_MAX_DATA_LENGTH    640
+#else
 #define RADIOLIB_MAX_DATA_LENGTH    128
+#endif /* ENABLE_UAT_UPLINK */
 
 typedef struct
 {
-  uint8_t len;
+  uint16_t len;
   uint8_t payload[RADIOLIB_MAX_DATA_LENGTH];
 } RadioLib_DataPacket;
 
@@ -1972,37 +1976,76 @@ static bool lr2021_probe()
 
 static void lr20xx_channel(int8_t channel)
 {
-  if (channel != -1 && channel != lr20xx_channel_prev) {
-    uint32_t frequency = RF_FreqPlan.getChanFrequency((uint8_t) channel);
-    int8_t fc = settings->freq_corr;
+  if (channel != -1) {
+    int rl_state;
 
-    if (settings->rf_protocol == RF_PROTOCOL_LEGACY) {
-      nRF905_band_t nrf_band;
-      uint32_t nrf_freq_resolution;
+    if (channel != lr20xx_channel_prev) {
+      uint32_t frequency = RF_FreqPlan.getChanFrequency((uint8_t) channel);
+      int8_t fc = settings->freq_corr;
 
-      nrf_band = (frequency >= 844800000UL ? NRF905_BAND_868 : NRF905_BAND_433);
-      nrf_freq_resolution = (nrf_band == NRF905_BAND_433 ? 100000UL : 200000UL);
-      frequency -= (frequency % nrf_freq_resolution);
-    }
+      if (settings->rf_protocol == RF_PROTOCOL_LEGACY) {
+        nRF905_band_t nrf_band;
+        uint32_t nrf_freq_resolution;
 
-    if (fc > 30) {
-      fc = 30;
-    } else if (fc < -30) {
-      fc = -30;
-    };
+        nrf_band = (frequency >= 844800000UL ? NRF905_BAND_868 : NRF905_BAND_433);
+        nrf_freq_resolution = (nrf_band == NRF905_BAND_433 ? 100000UL : 200000UL);
+        frequency -= (frequency % nrf_freq_resolution);
+      }
 
-    int rl_state = radio_g4->setFrequency((frequency + (fc * 1000)) / 1000000.0);
+      if (fc > 30) {
+        fc = 30;
+      } else if (fc < -30) {
+        fc = -30;
+      };
+
+      rl_state = radio_g4->setFrequency((frequency + (fc * 1000)) / 1000000.0);
 
 #if RADIOLIB_DEBUG_BASIC
-    if (rl_state == RADIOLIB_ERR_INVALID_FREQUENCY) {
-      Serial.println(F("[LR20XX] Selected frequency is invalid for this module!"));
-      while (true) { delay(10); }
-    }
+      if (rl_state == RADIOLIB_ERR_INVALID_FREQUENCY) {
+        Serial.println(F("[LR20XX] Selected frequency is invalid for this module!"));
+        while (true) { delay(10); }
+      }
 #endif
 
-    lr20xx_channel_prev = channel;
-    /* restart Rx upon a channel switch */
-    lr20xx_receive_active = false;
+      lr20xx_channel_prev = channel;
+      /* restart Rx upon a channel switch */
+      lr20xx_receive_active = false;
+    }
+
+#if !defined(EXCLUDE_UAT978)    && \
+     defined(ENABLE_UAT_UPLINK) && \
+     defined(USE_TIME_SLOTS)
+    extern Slots_descr_t RF_Time_Slots;
+    static int8_t lr20xx_ts_prev = (int8_t) -1;
+
+    if (settings->rf_protocol     == RF_PROTOCOL_ADSB_UAT      &&
+        uat978_proto_desc.tm_type == RF_TIMING_2SLOTS_PPS_SYNC &&
+        RF_Time_Slots.current     != lr20xx_ts_prev) {
+      switch (RF_Time_Slots.current)
+      {
+      case 0:
+        {
+          uint8_t syncword[RF_MAX_SYNC_WORD_SIZE] = UAT978_SYNCWORD_GUL;
+          rl_state = radio_g4->setSyncWord(syncword,
+                                           (size_t) rl_protocol->syncword_size);
+          rl_state = radio_g4->fixedPacketLengthMode(UAT978_PAYLOAD_SIZE_UL +
+                                                     UAT978_CRC_SIZE_UL);
+        }
+        break;
+      case 1:
+      default:
+        rl_state = radio_g4->setSyncWord((uint8_t *) rl_protocol->syncword,
+                                         (size_t) rl_protocol->syncword_size);
+        rl_state = radio_g4->fixedPacketLengthMode(UAT978_PAYLOAD_SIZE +
+                                                   UAT978_CRC_SIZE);
+        break;
+      }
+
+      lr20xx_ts_prev = RF_Time_Slots.current;
+      /* restart Rx upon the syncword switch */
+      lr20xx_receive_active = false;
+    }
+#endif /* ENABLE_UAT_UPLINK */
   }
 }
 
@@ -2521,6 +2564,17 @@ static void lr20xx_setup()
                                        (size_t)    rl_protocol->syncword_size);
     }
 
+#if !defined(EXCLUDE_UAT978) && defined(ENABLE_UAT_UPLINK)
+    if (rl_protocol->type == RF_PROTOCOL_ADSB_UAT) {
+      /* Rx */
+      rl_state = radio_g4->setFifoSize(true,  RADIOLIB_LR2021_FIFO_MAX_SIZE);
+      /* Tx */
+      // rl_state = radio_g4->setFifoSize(false, RADIOLIB_LR2021_FIFO_MAX_SIZE);
+
+      // pkt_size = UPLINK_FRAME_BYTES;
+    }
+#endif /* ENABLE_UAT_UPLINK */
+
     rl_state = radio_g4->fixedPacketLengthMode(pkt_size);
     break;
   }
@@ -2880,24 +2934,57 @@ static bool lr20xx_receive()
         case RF_PROTOCOL_ADSB_UAT:
           int rs_errors;
           int frame_type;
-          frame_type = correct_adsb_frame(RL_rxPacket_ptr->payload, &rs_errors);
 
-          if (frame_type != -1) {
+#if !defined(EXCLUDE_UAT978)    && \
+     defined(ENABLE_UAT_UPLINK) && \
+     defined(USE_TIME_SLOTS)
+          extern Slots_descr_t RF_Time_Slots;
 
+          if (RF_Time_Slots.current == 0) {
+            uint8_t buf[UPLINK_FRAME_DATA_BYTES];
+
+            frame_type = correct_uplink_frame(RL_rxPacket_ptr->payload,
+                                              buf, &rs_errors);
             if (frame_type == 1) {
-              size = SHORT_FRAME_DATA_BYTES;
-            } else if (frame_type == 2) {
-              size = LONG_FRAME_DATA_BYTES;
+              struct uat_uplink_mdb mdb;
+
+              uat_decode_uplink_mdb(buf, &mdb);
+              // uat_display_uplink_mdb(&mdb);
+
+              size = UPLINK_FRAME_DATA_BYTES;
+
+              if (size > sizeof(RxBuffer)) {
+                size = sizeof(RxBuffer);
+              }
+
+              if (size > 0) {
+                memcpy(RxBuffer, buf, size);
+
+                success = true;
+              }
             }
+          } else
+#endif /* ENABLE_UAT_UPLINK */
+          {
+            frame_type = correct_adsb_frame(RL_rxPacket_ptr->payload,
+                                            &rs_errors);
+            if (frame_type != -1) {
 
-            if (size > sizeof(RxBuffer)) {
-              size = sizeof(RxBuffer);
-            }
+              if (frame_type == 1) {
+                size = SHORT_FRAME_DATA_BYTES;
+              } else if (frame_type == 2) {
+                size = LONG_FRAME_DATA_BYTES;
+              }
 
-            if (size > 0) {
-              memcpy(RxBuffer, RL_rxPacket_ptr->payload, size);
+              if (size > sizeof(RxBuffer)) {
+                size = sizeof(RxBuffer);
+              }
 
-              success = true;
+              if (size > 0) {
+                memcpy(RxBuffer, RL_rxPacket_ptr->payload, size);
+
+                success = true;
+              }
             }
           }
           break;

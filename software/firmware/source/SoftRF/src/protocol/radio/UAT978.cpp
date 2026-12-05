@@ -48,67 +48,81 @@ const rf_proto_desc_t uat978_proto_desc = {
 
   .air_time        = UAT978_AIR_TIME,
 
-#if defined(USE_TIME_SLOTS)
+#if defined(ENABLE_UAT_UPLINK) && defined(USE_TIME_SLOTS)
   .tm_type         = RF_TIMING_2SLOTS_PPS_SYNC,
 #else
   .tm_type         = RF_TIMING_INTERVAL,
-#endif
+#endif /* ENABLE_UAT_UPLINK */
   .tx_interval_min = UAT978_TX_INTERVAL_MIN,
   .tx_interval_max = UAT978_TX_INTERVAL_MAX,
   .slot0           = {  6, 182},
   .slot1           = {194, 994},
 };
 
-static struct uat_adsb_mdb mdb;
+static struct uat_adsb_mdb mdb_down;
+#if defined(ENABLE_UAT_UPLINK)
+static struct uat_uplink_mdb mdb_up;
+#endif /* ENABLE_UAT_UPLINK */
 
 bool uat978_decode(void *pkt, ufo_t *this_aircraft, ufo_t *fop) {
+#if defined(ENABLE_UAT_UPLINK) && defined(USE_TIME_SLOTS)
+  extern Slots_descr_t RF_Time_Slots;
 
-  uat_decode_adsb_mdb((uint8_t *) pkt, &mdb);
+  if (RF_Time_Slots.current == 0) {
+    uat_decode_uplink_mdb((uint8_t *) pkt, &mdb_up);
 
-  fop->protocol      = RF_PROTOCOL_ADSB_UAT;
-
-  fop->addr          = mdb.address;
-  fop->latitude      = mdb.lat;
-  fop->longitude     = mdb.lon;
-
-  switch (mdb.altitude_type)
+    // uat_display_uplink_mdb(&mdb_up);
+  } else
+#endif /* ENABLE_UAT_UPLINK */
   {
-  case ALT_GEO:
-    fop->altitude    = mdb.altitude / _GPS_FEET_PER_METER;
-    break;
-  case ALT_BARO:
-    fop->pressure_altitude = mdb.altitude / _GPS_FEET_PER_METER;
-    if (this_aircraft->pressure_altitude != 0.0) {
-      fop->altitude  = fop->pressure_altitude -
-                      this_aircraft->pressure_altitude +
-                      this_aircraft->altitude;
+    uat_decode_adsb_mdb((uint8_t *) pkt, &mdb_down);
+    // uat_display_adsb_mdb(&mdb_down);
+
+    fop->protocol      = RF_PROTOCOL_ADSB_UAT;
+
+    fop->addr          = mdb_down.address;
+    fop->latitude      = mdb_down.lat;
+    fop->longitude     = mdb_down.lon;
+
+    switch (mdb_down.altitude_type)
+    {
+    case ALT_GEO:
+      fop->altitude    = mdb_down.altitude / _GPS_FEET_PER_METER;
+      break;
+    case ALT_BARO:
+      fop->pressure_altitude = mdb_down.altitude / _GPS_FEET_PER_METER;
+      if (this_aircraft->pressure_altitude != 0.0) {
+        fop->altitude  = fop->pressure_altitude -
+                        this_aircraft->pressure_altitude +
+                        this_aircraft->altitude;
+      }
+      break;
+    case ALT_INVALID:
+    default:
+      /* TBD */
+      break;
     }
-    break;
-  case ALT_INVALID:
-  default:
-    /* TBD */
-    break;
+
+    fop->aircraft_type = GDL90_TO_AT(mdb_down.emitter_category);
+    fop->course        = mdb_down.track;
+    fop->speed         = mdb_down.speed;
+    fop->vs            = mdb_down.vert_rate;
+    fop->hdop          = 0; /* TBD */
+
+    fop->addr_type     = ADDR_TYPE_ICAO;
+    fop->timestamp     = this_aircraft->timestamp;
+
+    fop->stealth       = false;
+    fop->no_track      = false;
+
+    fop->ns[0] = 0; fop->ns[1] = 0;
+    fop->ns[2] = 0; fop->ns[3] = 0;
+    fop->ew[0] = 0; fop->ew[1] = 0;
+    fop->ew[2] = 0; fop->ew[3] = 0;
+
+    /* sizeof(mdb_down.callsign) = 9 ; sizeof(fop->callsign) = 8 */
+    memcpy(fop->callsign, mdb_down.callsign, sizeof(fop->callsign));
   }
-
-  fop->aircraft_type = GDL90_TO_AT(mdb.emitter_category);
-  fop->course        = mdb.track;
-  fop->speed         = mdb.speed;
-  fop->vs            = mdb.vert_rate;
-  fop->hdop          = 0; /* TBD */
-
-  fop->addr_type     = ADDR_TYPE_ICAO;
-  fop->timestamp     = this_aircraft->timestamp;
-
-  fop->stealth       = false;
-  fop->no_track      = false;
-
-  fop->ns[0] = 0; fop->ns[1] = 0;
-  fop->ns[2] = 0; fop->ns[3] = 0;
-  fop->ew[0] = 0; fop->ew[1] = 0;
-  fop->ew[2] = 0; fop->ew[3] = 0;
-
-  /* sizeof(mdb.callsign) = 9 ; sizeof(fop->callsign) = 8 */
-  memcpy(fop->callsign, mdb.callsign, sizeof(fop->callsign));
 
   return true;
 }

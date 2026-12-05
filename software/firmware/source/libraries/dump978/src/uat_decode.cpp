@@ -44,6 +44,22 @@ static const char *address_qualifier_names[8] = {
     "reserved (7)"
 };    
 
+#if defined(ARDUINO)
+#include <Arduino.h>
+
+static void uat_display_hdr(const struct uat_adsb_mdb *mdb)
+{
+    Serial.printf(
+            "HDR:\r\n"
+            " MDB Type:          %d\r\n"
+            " Address:           %06X (%s)\r\n",
+            mdb->mdb_type,
+            mdb->address,
+            address_qualifier_names[mdb->address_qualifier]);
+}
+
+#else /* ARDUINO */
+
 static void uat_display_hdr(const struct uat_adsb_mdb *mdb, FILE *to)
 {
     fprintf(to,
@@ -54,6 +70,7 @@ static void uat_display_hdr(const struct uat_adsb_mdb *mdb, FILE *to)
             mdb->address,
             address_qualifier_names[mdb->address_qualifier]);
 }
+#endif /* ARDUINO */
 
 static double dimensions_widths[16] = {
     11.5, 23, 28.5, 34, 33, 38, 39.5, 45, 45, 52, 59.5, 67, 72.5, 80, 80, 90
@@ -175,6 +192,104 @@ static void uat_decode_sv(uint8_t *frame, struct uat_adsb_mdb *mdb)
     }
 }
 
+#if defined(ARDUINO)
+static void uat_display_sv(const struct uat_adsb_mdb *mdb)
+{
+    if (!mdb->has_sv)
+        return;
+
+    Serial.printf(
+            "SV:\r\n"
+            " NIC:               %u\r\n",
+            mdb->nic);
+
+    if (mdb->position_valid)
+        Serial.printf(
+                " Latitude:          %+.4f\r\n"
+                " Longitude:         %+.4f\r\n",
+                mdb->lat,
+                mdb->lon);
+
+    switch (mdb->altitude_type) {
+    case ALT_BARO:
+        Serial.printf(
+                " Altitude:          %d ft (barometric)\r\n",
+                mdb->altitude);
+        break;
+    case ALT_GEO:
+        Serial.printf(
+                " Altitude:          %d ft (geometric)\r\n",
+                mdb->altitude);
+        break;
+    default:
+        break;
+    }
+
+    if (mdb->ns_vel_valid)
+        Serial.printf(
+                " N/S velocity:      %d kt\r\n",
+                mdb->ns_vel);
+
+    if (mdb->ew_vel_valid)
+        Serial.printf(
+                " E/W velocity:      %d kt\r\n",
+                mdb->ew_vel);
+
+    switch (mdb->track_type) {
+    case TT_TRACK:
+        Serial.printf(
+                " Track:             %u\r\n",
+                mdb->track);
+        break;
+    case TT_MAG_HEADING:
+        Serial.printf(
+                " Heading:           %u (magnetic)\r\n",
+                mdb->track);
+        break;
+    case TT_TRUE_HEADING:
+        Serial.printf(
+                " Heading:           %u (true)\r\n",
+                mdb->track);
+        break;
+    default:
+        break;
+    }
+
+    if (mdb->speed_valid)
+        Serial.printf(
+                " Speed:             %u kt\r\n",
+                mdb->speed);
+
+    switch (mdb->vert_rate_source) {
+    case ALT_BARO:
+        Serial.printf(
+                " Vertical rate:     %d ft/min (from barometric altitude)\r\n",
+                mdb->vert_rate);
+        break;
+    case ALT_GEO:
+        Serial.printf(
+                " Vertical rate:     %d ft/min (from geometric altitude)\r\n",
+                mdb->vert_rate);
+        break;
+    default:
+        break;
+    }
+
+    if (mdb->dimensions_valid)
+        Serial.printf(
+                " Dimensions:        %.1fm L x %.1fm W%s\r\n",
+                mdb->length, mdb->width,
+                mdb->position_offset ? " (position offset applied)" : "");
+
+    Serial.printf(
+            " UTC coupling:      %s\r\n"
+            " TIS-B site ID:     %u\r\n",
+            mdb->utc_coupled ? "yes" : "no",
+            mdb->tisb_site_id);
+}
+
+#else /* ARDUINO */
+
 static void uat_display_sv(const struct uat_adsb_mdb *mdb, FILE *to)
 {
     if (!mdb->has_sv)
@@ -270,6 +385,7 @@ static void uat_display_sv(const struct uat_adsb_mdb *mdb, FILE *to)
             mdb->utc_coupled ? "yes" : "no",
             mdb->tisb_site_id);
 }
+#endif /* ARDUINO */
 
 static char base40_alphabet[40 + 1] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ  ..";
 static void uat_decode_ms(uint8_t *frame, struct uat_adsb_mdb *mdb)
@@ -372,6 +488,43 @@ static const char *emergency_status_names[8] = {
     "reserved"
 };
 
+#if defined(ARDUINO)
+static void uat_display_ms(const struct uat_adsb_mdb *mdb)
+{
+    if (!mdb->has_ms)
+        return;
+
+    Serial.printf(
+            "MS:\n"
+            " Emitter category:  %s\r\n"
+            " Callsign:          %s%s\r\n"
+            " Emergency status:  %s\r\n"
+            " UAT version:       %u\r\n"
+            " SIL:               %u\r\n"
+            " Transmit MSO:      %u\r\n"
+            " NACp:              %u\r\n"
+            " NACv:              %u\r\n"
+            " NICbaro:           %u\r\n"
+            " Capabilities:      %s%s\r\n"
+            " Active modes:      %s%s%s\r\n"
+            " Target track type: %s\r\n",
+            emitter_category_names[mdb->emitter_category],
+            mdb->callsign_type == CS_SQUAWK ? "squawk " : "",
+            mdb->callsign_type == CS_INVALID ? "unavailable" : mdb->callsign,
+            emergency_status_names[mdb->emergency_status],
+            mdb->uat_version,
+            mdb->sil,
+            mdb->transmit_mso,
+            mdb->nac_p,
+            mdb->nac_v,
+            mdb->nic_baro,
+            mdb->has_cdti ? "CDTI " : "", mdb->has_acas ? "ACAS " : "",
+            mdb->acas_ra_active ? "ACASRA " : "", mdb->ident_active ? "IDENT " : "", mdb->atc_services ? "ATC " : "",
+            mdb->heading_type == HT_MAGNETIC ? "magnetic heading" : "true heading");
+}
+
+#else /* ARDUINO */
+
 static void uat_display_ms(const struct uat_adsb_mdb *mdb, FILE *to)
 {
     if (!mdb->has_ms)
@@ -405,6 +558,7 @@ static void uat_display_ms(const struct uat_adsb_mdb *mdb, FILE *to)
             mdb->acas_ra_active ? "ACASRA " : "", mdb->ident_active ? "IDENT " : "", mdb->atc_services ? "ATC " : "",
             mdb->heading_type == HT_MAGNETIC ? "magnetic heading" : "true heading");
 }
+#endif /* ARDUINO */
 
 static void uat_decode_auxsv(uint8_t *frame, struct uat_adsb_mdb *mdb)
 {
@@ -419,6 +573,34 @@ static void uat_decode_auxsv(uint8_t *frame, struct uat_adsb_mdb *mdb)
     mdb->has_auxsv = 1;
 }    
 
+#if defined(ARDUINO)
+static void uat_display_auxsv(const struct uat_adsb_mdb *mdb)
+{
+    if (!mdb->has_auxsv)
+        return;
+
+    Serial.printf(
+            "AUXSV:\r\n");
+
+    switch (mdb->sec_altitude_type) {
+    case ALT_BARO:
+        Serial.printf(
+                " Sec. altitude:     %d ft (barometric)\r\n",
+                mdb->sec_altitude);
+        break;
+    case ALT_GEO:
+        Serial.printf(
+                " Sec. altitude:     %d ft (geometric)\r\n",
+                mdb->sec_altitude);
+        break;
+    default:
+        Serial.printf(
+                " Sec. altitude:     unavailable\r\n");
+        break;
+    }
+}
+
+#else /* ARDUINO */
 
 static void uat_display_auxsv(const struct uat_adsb_mdb *mdb, FILE *to)
 {
@@ -445,6 +627,7 @@ static void uat_display_auxsv(const struct uat_adsb_mdb *mdb, FILE *to)
         break;
     }
 }
+#endif /* ARDUINO */
 
 void uat_decode_adsb_mdb(uint8_t *frame, struct uat_adsb_mdb *mdb)
 {
@@ -487,6 +670,17 @@ void uat_decode_adsb_mdb(uint8_t *frame, struct uat_adsb_mdb *mdb)
     }
 }
 
+#if defined(ARDUINO)
+void uat_display_adsb_mdb(const struct uat_adsb_mdb *mdb)
+{
+    uat_display_hdr(mdb);
+    uat_display_sv(mdb);
+    uat_display_ms(mdb);
+    uat_display_auxsv(mdb);
+}
+
+#else /* ARDUINO */
+
 void uat_display_adsb_mdb(const struct uat_adsb_mdb *mdb, FILE *to)
 {
     uat_display_hdr(mdb, to);
@@ -494,7 +688,7 @@ void uat_display_adsb_mdb(const struct uat_adsb_mdb *mdb, FILE *to)
     uat_display_ms(mdb, to);
     uat_display_auxsv(mdb, to);
 }
-
+#endif /* ARDUINO */
 
 static void uat_decode_info_frame(struct uat_uplink_info_frame *frame)
 {
@@ -620,6 +814,37 @@ void uat_decode_uplink_mdb(uint8_t *frame, struct uat_uplink_mdb *mdb)
     }
 }
 
+#if defined(ARDUINO)
+static void display_generic_data(uint8_t *data, uint16_t length)
+{
+    unsigned i;
+
+    Serial.printf(
+            " Data:              ");
+    for (i = 0; i < length; i += 16) {
+        unsigned j;
+
+        if (i > 0)
+            Serial.printf(
+                    "                    ");
+
+        for (j = i; j < i+16; ++j) {
+            if (j < length)
+                Serial.printf( "%02X ", data[j]);
+            else
+                Serial.printf("   ");
+        }
+
+        for (j = i; j < i+16 && j < length; ++j) {
+            Serial.printf("%c",
+                    (data[j] >= 32 && data[j] < 127) ? data[j] : '.');
+        }
+        Serial.printf("\r\n");
+    }
+}
+
+#else /* ARDUINO */
+
 static void display_generic_data(uint8_t *data, uint16_t length, FILE *to)
 {
     unsigned i;
@@ -647,6 +872,7 @@ static void display_generic_data(uint8_t *data, uint16_t length, FILE *to)
         fprintf(to, "\n");
     }
 }
+#endif /* ARDUINO */
 
 // The odd two-string-literals here is to avoid \0x3ABCDEF being interpreted as a single (very large valued) character
 static const char *dlac_alphabet = "\x03" "ABCDEFGHIJKLMNOPQRSTUVWXYZ\x1A\t\x1E\n| !\"#$%&'()*+,-./0123456789:;<=>?";
@@ -767,7 +993,7 @@ static const char *get_fisb_product_format(uint16_t product_id)
 
     case 8: case 9: case 10: case 11: case 12: case 13:        
         return "Text/Graphic";
-       
+
     case 20: case 21: case 22: case 23: case 24: case 25: case 26: case 27: 
     case 411: case 413:
         return "Text (DLAC)";
@@ -797,6 +1023,99 @@ static const char *get_fisb_product_format(uint16_t product_id)
         return "unknown";
     }
 }
+
+#if defined(ARDUINO)
+static void uat_display_fisb_frame(const struct fisb_apdu *apdu)
+{
+    Serial.printf(
+            "FIS-B:\r\n"
+            " Flags:             %s%s%s%s\r\n"
+            " Product ID:        %u (%s) - %s\r\n",
+            apdu->a_flag ? "A" : "",
+            apdu->g_flag ? "G" : "",
+            apdu->p_flag ? "P" : "",
+            apdu->s_flag ? "S" : "",
+            apdu->product_id,
+            get_fisb_product_name(apdu->product_id),
+            get_fisb_product_format(apdu->product_id));
+
+    Serial.printf(
+            " Product time:      ");
+    if (apdu->monthday_valid)
+        Serial.printf("%u/%u ", apdu->month, apdu->day);
+    Serial.printf("%02u:%02u", apdu->hours, apdu->minutes);
+    if (apdu->seconds_valid)
+        Serial.printf(":%02u", apdu->seconds);
+    Serial.printf("\r\n");
+
+    switch (apdu->product_id) {
+    case 413:
+        {
+            // Generic text, DLAC
+            const char *text = decode_dlac(apdu->data, apdu->length);
+            const char *report = text;
+
+            while (report) {
+                char report_buf[1024];
+                const char *next_report;
+                char *p, *r;
+
+                next_report = strchr(report, '\x1e'); // RS
+                if (!next_report)
+                    next_report = strchr(report, '\x03'); // ETX
+                if (next_report) {
+                    memcpy(report_buf, report, next_report - report);
+                    report_buf[next_report - report] = 0;
+                    report = next_report + 1;
+                } else {
+                    strcpy(report_buf, report);
+                    report = NULL;
+                }
+
+                if (!report_buf[0])
+                    continue;
+
+                r = report_buf;
+                p = strchr(r, ' ');
+                if (p) {
+                    *p = 0;
+                    Serial.printf(
+                            " Report type:       %s\r\n",
+                            r);
+                    r = p+1;
+                }
+
+                p = strchr(r, ' ');
+                if (p) {
+                    *p = 0;
+                    Serial.printf(
+                            " Report location:   %s\r\n",
+                            r);
+                    r = p+1;
+                }
+
+                p = strchr(r, ' ');
+                if (p) {
+                    *p = 0;
+                    Serial.printf(
+                            " Report time:       %s\r\n",
+                            r);
+                    r = p+1;
+                }
+
+                Serial.printf(
+                        " Text:\r\n%s\r\n",
+                        r);
+            }
+        }
+        break;
+    default:
+        display_generic_data(apdu->data, apdu->length);
+        break;
+    }
+}
+
+#else /* ARDUINO */
 
 static void uat_display_fisb_frame(const struct fisb_apdu *apdu, FILE *to)
 {
@@ -887,6 +1206,7 @@ static void uat_display_fisb_frame(const struct fisb_apdu *apdu, FILE *to)
         break;
     }                
 }            
+#endif /* ARDUINO */
 
 static const char *info_frame_type_names[16] = {
     "FIS-B APDU",
@@ -906,6 +1226,55 @@ static const char *info_frame_type_names[16] = {
     "Reserved for Future Use (14)",
     "TIS-B/ADS-R Service Status"
 };
+
+#if defined(ARDUINO)
+
+static void uat_display_uplink_info_frame(const struct uat_uplink_info_frame *frame)
+{
+    Serial.printf(
+            "INFORMATION FRAME:\n"
+            " Length:            %u bytes\r\n"
+            " Type:              %u (%s)\r\n",
+            frame->length,
+            frame->type,
+            info_frame_type_names[frame->type]);
+
+    if (frame->length > 0) {
+        if (frame->is_fisb) {
+            uat_display_fisb_frame(&frame->fisb);
+        } else {
+            display_generic_data(frame->data, frame->length);
+        }
+    }
+}
+
+void uat_display_uplink_mdb(const struct uat_uplink_mdb *mdb)
+{
+    Serial.printf(
+            "UPLINK:\r\n");
+
+    Serial.printf(
+            " Site Latitude:     %+.4f%s\r\n"
+            " Site Longitude:    %+.4f%s\r\n",
+            mdb->lat, mdb->position_valid ? "" : " (possibly invalid)",
+            mdb->lon, mdb->position_valid ? "" : " (possibly invalid)");
+
+    Serial.printf(
+            " UTC coupled:       %s\r\n"
+            " Slot ID:           %u\r\n"
+            " TIS-B Site ID:     %u\r\n",
+            mdb->utc_coupled ? "yes" : "no",
+            mdb->slot_id,
+            mdb->tisb_site_id);
+
+    if (mdb->app_data_valid) {
+        unsigned i;
+        for (i = 0; i < mdb->num_info_frames; ++i)
+            uat_display_uplink_info_frame(&mdb->info_frames[i]);
+    }
+}
+
+#else /* ARDUINO */
 
 static void uat_display_uplink_info_frame(const struct uat_uplink_info_frame *frame, FILE *to)
 {
@@ -951,3 +1320,4 @@ void uat_display_uplink_mdb(const struct uat_uplink_mdb *mdb, FILE *to)
             uat_display_uplink_info_frame(&mdb->info_frames[i], to);
     }
 }
+#endif /* ARDUINO */

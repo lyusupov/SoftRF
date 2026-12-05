@@ -513,6 +513,16 @@ struct rst_info {
 
 #endif /* S3 C3 C6 P4 */
 
+//#define EXCLUDE_OGNTP
+#define USE_OGN_ENCRYPTION
+//#define EXCLUDE_FANET
+//#define EXCLUDE_P3I
+#define ENABLE_ADSL
+#define ENABLE_PROL
+//#define EXCLUDE_ES1090
+//#define EXCLUDE_UAT978
+//#define ENABLE_UAT_UPLINK
+
 #define USE_TIME_SLOTS
 
 /* FTD-012 data port protocol version 8 and 9 */
@@ -522,9 +532,6 @@ struct rst_info {
 /* Experimental */
 #define USE_BLE_MIDI
 //#define USE_GDL90_MSL
-#define USE_OGN_ENCRYPTION
-#define ENABLE_PROL
-#define ENABLE_ADSL
 
 //#define EXCLUDE_GNSS_UBLOX    /* Neo-6/7/8, M10 */
 #define ENABLE_UBLOX_RFS        /* revert factory settings (when necessary)  */

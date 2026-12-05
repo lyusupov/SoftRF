@@ -128,7 +128,11 @@ struct uat_adsb_mdb {
 //
 
 void uat_decode_adsb_mdb(uint8_t *frame, struct uat_adsb_mdb *mdb);
+#if defined(ARDUINO)
+void uat_display_adsb_mdb(const struct uat_adsb_mdb *mdb);
+#else
 void uat_display_adsb_mdb(const struct uat_adsb_mdb *mdb, FILE *to);
+#endif /* ARDUINO */
 
 //
 // UPLINK 
@@ -187,6 +191,10 @@ struct uat_uplink_mdb {
 };
 
 void uat_decode_uplink_mdb(uint8_t *frame, struct uat_uplink_mdb *mdb);
+#if defined(ARDUINO)
+void uat_display_uplink_mdb(const struct uat_uplink_mdb *mdb);
+#else
 void uat_display_uplink_mdb(const struct uat_uplink_mdb *mdb, FILE *to);
+#endif /* ARDUINO */
 
 #endif

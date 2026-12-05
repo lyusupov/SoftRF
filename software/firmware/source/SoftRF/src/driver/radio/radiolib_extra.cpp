@@ -36,11 +36,15 @@
 extern Module *mod;
 extern const rf_proto_desc_t *rl_protocol;
 
+#if !defined(EXCLUDE_UAT978) && defined(ENABLE_UAT_UPLINK)
+#define RADIOLIB_MAX_DATA_LENGTH    640
+#else
 #define RADIOLIB_MAX_DATA_LENGTH    128
+#endif /* ENABLE_UAT_UPLINK */
 
 typedef struct
 {
-  uint8_t len;
+  uint16_t len;
   uint8_t payload[RADIOLIB_MAX_DATA_LENGTH];
 } RadioLib_DataPacket;
 
