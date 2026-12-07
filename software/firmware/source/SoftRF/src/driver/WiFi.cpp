@@ -64,9 +64,11 @@ bool dns_active = false;
 // A UDP instance to let us send and receive packets over UDP
 WiFiUDP *Uni_Udp = NULL;
 
-unsigned int RFlocalPort = RELAY_SRC_PORT;      // local port to listen for UDP packets
+// local port to listen for UDP packets
+unsigned int RFlocalPort = RELAY_SRC_PORT;
 
-char UDPpacketBuffer[256]; // buffer to hold incoming and outgoing packets
+// buffer to hold incoming and outgoing packets
+char UDPpacketBuffer[UDP_PACKET_BUFSIZE];
 
 #if defined(POWER_SAVING_WIFI_TIMEOUT)
 static unsigned long WiFi_No_Clients_Time_ms = 0;

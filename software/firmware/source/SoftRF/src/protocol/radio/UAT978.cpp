@@ -72,7 +72,11 @@ bool uat978_decode(void *pkt, ufo_t *this_aircraft, ufo_t *fop) {
     // uat_display_uplink_mdb(&mdb_up);
 
     if (settings->gdl90 != GDL90_OFF) {
-      /* TODO */
+      /* FIFO - TODO */
+      extern GDL90_Msg_Uplink_t Uplink;
+
+      Uplink.ToR = 0xFFFFFF; /* ToR value is not valid */
+      memcpy(Uplink.Payload, pkt, sizeof(Uplink.Payload));
     }
 
     return false;

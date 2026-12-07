@@ -40,7 +40,7 @@
 
 static GDL90_Msg_HeartBeat_t HeartBeat;
 static GDL90_Msg_Traffic_t   Traffic;
-static GDL90_Msg_Uplink_t    Uplink;
+/* static */ GDL90_Msg_Uplink_t    Uplink;
 static GDL90_Msg_OwnershipGeometricAltitude_t GeometricAltitude;
 
 const char *GDL90_CallSign_Prefix[] = {
@@ -234,10 +234,7 @@ static void *msgHeartbeat(bool fix)
 
 static void *msgUplink()
 {
-  /*
-   * TODO
-   */
-
+  /* FIFO - TODO */
   return (&Uplink);
 }
 
