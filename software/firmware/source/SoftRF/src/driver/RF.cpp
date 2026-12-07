@@ -462,7 +462,11 @@ uint8_t RF_Payload_Size(uint8_t protocol)
     case RF_PROTOCOL_OGNTP:     return ogntp_proto_desc.payload_size;
     case RF_PROTOCOL_P3I:       return p3i_proto_desc.payload_size;
     case RF_PROTOCOL_FANET:     return fanet_proto_desc.payload_size;
+#if !defined(EXCLUDE_UAT978) && defined(ENABLE_UAT_UPLINK)
+    case RF_PROTOCOL_ADSB_UAT:  return UAT978_PAYLOAD_SIZE_UL;
+#else
     case RF_PROTOCOL_ADSB_UAT:  return uat978_proto_desc.payload_size;
+#endif /* ENABLE_UAT_UPLINK */
     case RF_PROTOCOL_ADSB_1090: return es1090_proto_desc.payload_size;
 #if defined(ENABLE_ADSL)
     case RF_PROTOCOL_ADSL_860:  return adsl_proto_desc.payload_size;

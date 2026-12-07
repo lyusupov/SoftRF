@@ -513,7 +513,7 @@ static void uat_display_ms(const struct uat_adsb_mdb *mdb)
         return;
 
     Serial.printf(
-            "MS:\n"
+            "MS:\r\n"
             " Emitter category:  %s\r\n"
             " Callsign:          %s%s\r\n"
             " Emergency status:  %s\r\n"
@@ -1279,7 +1279,7 @@ static const char *info_frame_type_names[16] = {
 static void uat_display_uplink_info_frame(const struct uat_uplink_info_frame *frame)
 {
     Serial.printf(
-            "INFORMATION FRAME:\n"
+            "INFORMATION FRAME:\r\n"
             " Length:            %u bytes\r\n"
             " Type:              %u (%s)\r\n",
             frame->length,

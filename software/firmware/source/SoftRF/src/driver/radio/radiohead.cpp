@@ -306,8 +306,6 @@ static const uint8_t byte_rev_table[256] = {
 PROGMEM const uint8_t si4463_modem_cfg_100kbps[] = RADIO_CFG_DATA_ARRAY_100KBPS;
 PROGMEM const uint8_t si4463_modem_cfg_38kbps [] = RADIO_CFG_DATA_ARRAY_38KBPS;
 
-extern Slots_descr_t RF_Time_Slots;
-
 static bool si4463_CommandRead(uint8_t cmd, uint8_t* read_buf, uint8_t read_len)
 {
   bool done = false;

@@ -336,6 +336,17 @@ struct rst_info {
 #define EPD_ASPECT_RATIO_1C1
 #define EPD_ASPECT_RATIO_2C1
 #define USE_EPD_TASK
+
+//#define EXCLUDE_OGNTP
+#define USE_OGN_ENCRYPTION
+//#define EXCLUDE_FANET
+//#define EXCLUDE_P3I
+#define ENABLE_ADSL
+#define ENABLE_PROL
+//#define EXCLUDE_ES1090
+//#define EXCLUDE_UAT978
+//#define ENABLE_UAT_UPLINK
+
 #define USE_TIME_SLOTS
 
 /* Experimental */
@@ -347,9 +358,6 @@ struct rst_info {
 //#define USE_IBEACON
 //#define EXCLUDE_NUS
 //#define EXCLUDE_IMU
-#define USE_OGN_ENCRYPTION
-#define ENABLE_ADSL
-#define ENABLE_PROL
 #if !defined(ARDUINO_ARCH_MBED) && !defined(ARDUINO_ARCH_ZEPHYR)
 #define USE_BLE_MIDI
 #define ENABLE_REMOTE_ID

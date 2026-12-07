@@ -551,8 +551,6 @@ bool legacy_decode(void *legacy_pkt, ufo_t *this_aircraft, ufo_t *fop) {
 #endif
 }
 
-extern Slots_descr_t RF_Time_Slots;
-
 size_t legacy_encode(void *legacy_pkt, ufo_t *this_aircraft) {
 
 #if !defined(EXCLUDE_AIR6) && defined(USE_INTERLEAVING)

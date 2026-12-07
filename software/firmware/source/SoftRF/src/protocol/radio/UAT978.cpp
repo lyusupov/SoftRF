@@ -24,6 +24,7 @@
 
 #include "../../../SoftRF.h"
 #include "../../driver/RF.h"
+#include "../../driver/EEPROM.h"
 #include "../data/GDL90.h"
 
 const rf_proto_desc_t uat978_proto_desc = {
@@ -36,10 +37,10 @@ const rf_proto_desc_t uat978_proto_desc = {
   .syncword_size   = UAT978_SYNCWORD_SIZE,
   .net_id          = 0x0000, /* not in use */
   .payload_type    = RF_PAYLOAD_DIRECT,
-  .payload_size    = UAT978_PAYLOAD_SIZE,
+  .payload_size    = UAT978_PAYLOAD_SIZE_DL,
   .payload_offset  = 0,
   .crc_type        = UAT978_CRC_TYPE,
-  .crc_size        = UAT978_CRC_SIZE,
+  .crc_size        = UAT978_CRC_SIZE_DL,
 
   .bitrate         = RF_BITRATE_1042KBPS,
   .deviation       = RF_FREQUENCY_DEVIATION_312_5KHZ,
@@ -66,12 +67,15 @@ static struct uat_uplink_mdb mdb_up;
 
 bool uat978_decode(void *pkt, ufo_t *this_aircraft, ufo_t *fop) {
 #if defined(ENABLE_UAT_UPLINK) && defined(USE_TIME_SLOTS)
-  extern Slots_descr_t RF_Time_Slots;
-
   if (RF_Time_Slots.current == 0) {
     uat_decode_uplink_mdb((uint8_t *) pkt, &mdb_up);
-
     // uat_display_uplink_mdb(&mdb_up);
+
+    if (settings->gdl90 != GDL90_OFF) {
+      /* TODO */
+    }
+
+    return false;
   } else
 #endif /* ENABLE_UAT_UPLINK */
   {
@@ -122,9 +126,9 @@ bool uat978_decode(void *pkt, ufo_t *this_aircraft, ufo_t *fop) {
 
     /* sizeof(mdb_down.callsign) = 9 ; sizeof(fop->callsign) = 8 */
     memcpy(fop->callsign, mdb_down.callsign, sizeof(fop->callsign));
-  }
 
-  return true;
+    return true;
+  }
 }
 
 size_t uat978_encode(void *pkt, ufo_t *this_aircraft) {

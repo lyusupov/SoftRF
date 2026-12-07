@@ -2015,7 +2015,6 @@ static void lr20xx_channel(int8_t channel)
 #if !defined(EXCLUDE_UAT978)    && \
      defined(ENABLE_UAT_UPLINK) && \
      defined(USE_TIME_SLOTS)
-    extern Slots_descr_t RF_Time_Slots;
     static int8_t lr20xx_ts_prev = (int8_t) -1;
 
     if (settings->rf_protocol     == RF_PROTOCOL_ADSB_UAT      &&
@@ -2036,8 +2035,8 @@ static void lr20xx_channel(int8_t channel)
       default:
         rl_state = radio_g4->setSyncWord((uint8_t *) rl_protocol->syncword,
                                          (size_t) rl_protocol->syncword_size);
-        rl_state = radio_g4->fixedPacketLengthMode(UAT978_PAYLOAD_SIZE +
-                                                   UAT978_CRC_SIZE);
+        rl_state = radio_g4->fixedPacketLengthMode(UAT978_PAYLOAD_SIZE_DL +
+                                                   UAT978_CRC_SIZE_DL);
         break;
       }
 
@@ -2570,8 +2569,6 @@ static void lr20xx_setup()
       rl_state = radio_g4->setFifoSize(true,  RADIOLIB_LR2021_FIFO_MAX_SIZE);
       /* Tx */
       // rl_state = radio_g4->setFifoSize(false, RADIOLIB_LR2021_FIFO_MAX_SIZE);
-
-      // pkt_size = UPLINK_FRAME_BYTES;
     }
 #endif /* ENABLE_UAT_UPLINK */
 
@@ -2938,31 +2935,10 @@ static bool lr20xx_receive()
 #if !defined(EXCLUDE_UAT978)    && \
      defined(ENABLE_UAT_UPLINK) && \
      defined(USE_TIME_SLOTS)
-          extern Slots_descr_t RF_Time_Slots;
-
           if (RF_Time_Slots.current == 0) {
-            uint8_t buf[UPLINK_FRAME_DATA_BYTES];
-
             frame_type = correct_uplink_frame(RL_rxPacket_ptr->payload,
-                                              buf, &rs_errors);
-            if (frame_type == 1) {
-              struct uat_uplink_mdb mdb;
-
-              uat_decode_uplink_mdb(buf, &mdb);
-              // uat_display_uplink_mdb(&mdb);
-
-              size = UPLINK_FRAME_DATA_BYTES;
-
-              if (size > sizeof(RxBuffer)) {
-                size = sizeof(RxBuffer);
-              }
-
-              if (size > 0) {
-                memcpy(RxBuffer, buf, size);
-
-                success = true;
-              }
-            }
+                                              RxBuffer, &rs_errors);
+            success = (frame_type == 1);
           } else
 #endif /* ENABLE_UAT_UPLINK */
           {
