@@ -39,7 +39,8 @@
 #define ADDR_TO_HEX_STR(s, c) (s += String((c) < 0x10 ? "0" : "") + String((c), HEX))
 
 static GDL90_Msg_HeartBeat_t HeartBeat;
-static GDL90_Msg_Traffic_t Traffic;
+static GDL90_Msg_Traffic_t   Traffic;
+static GDL90_Msg_Uplink_t    Uplink;
 static GDL90_Msg_OwnershipGeometricAltitude_t GeometricAltitude;
 
 const char *GDL90_CallSign_Prefix[] = {
@@ -231,6 +232,15 @@ static void *msgHeartbeat(bool fix)
   return (&HeartBeat);
 }
 
+static void *msgUplink()
+{
+  /*
+   * TODO
+   */
+
+  return (&Uplink);
+}
+
 static void *msgType10and20(ufo_t *aircraft, bool fix)
 {
   int altitude;
@@ -372,7 +382,7 @@ static size_t makeHeartbeat(uint8_t *buf, bool fix)
   uint16_t fcs = GDL90_calcFCS(GDL90_HEARTBEAT_MSG_ID, msg,
                                sizeof(GDL90_Msg_HeartBeat_t));
   uint8_t fcs_lsb, fcs_msb;
-  
+
   fcs_lsb = fcs        & 0xFF;
   fcs_msb = (fcs >> 8) & 0xFF;
 
@@ -386,13 +396,36 @@ static size_t makeHeartbeat(uint8_t *buf, bool fix)
   return(ptr-buf);
 }
 
+#if defined(ENABLE_UAT_UPLINK)
+static size_t makeUplink(uint8_t *buf)
+{
+  uint8_t *ptr = buf;
+  uint8_t *msg = (uint8_t *) msgUplink();
+  uint16_t fcs = GDL90_calcFCS(GDL90_UAT_UPLINK_MSG_ID, msg,
+                               sizeof(GDL90_Msg_Uplink_t));
+  uint8_t fcs_lsb, fcs_msb;
+
+  fcs_lsb = fcs        & 0xFF;
+  fcs_msb = (fcs >> 8) & 0xFF;
+
+  *ptr++ = 0x7E; /* Start flag */
+  *ptr++ = GDL90_UAT_UPLINK_MSG_ID;
+  ptr = GDL90_EscapeFilter(ptr, msg, sizeof(GDL90_Msg_Uplink_t));
+  ptr = GDL90_EscapeFilter(ptr, &fcs_lsb, 1);
+  ptr = GDL90_EscapeFilter(ptr, &fcs_msb, 1);
+  *ptr++ = 0x7E; /* Stop flag */
+
+  return(ptr-buf);
+}
+#endif /* ENABLE_UAT_UPLINK */
+
 static size_t makeType10and20(uint8_t *buf, uint8_t id, ufo_t *aircraft, bool fix)
 {
   uint8_t *ptr = buf;
   uint8_t *msg = (uint8_t *) msgType10and20(aircraft, fix);
   uint16_t fcs = GDL90_calcFCS(id, msg, sizeof(GDL90_Msg_Traffic_t));
   uint8_t fcs_lsb, fcs_msb;
-  
+
   fcs_lsb = fcs        & 0xFF;
   fcs_msb = (fcs >> 8) & 0xFF;
 
@@ -448,7 +481,7 @@ static size_t makeFFid(uint8_t *buf)
 
   return(ptr-buf);
 }
-#endif
+#endif /* DO_GDL90_FF_EXT */
 
 #define makeOwnershipReport(b,a,f) makeType10and20(b, GDL90_OWNSHIP_MSG_ID, a, f)
 #define makeTrafficReport(b,a)     makeType10and20(b, GDL90_TRAFFIC_MSG_ID, a, true)
@@ -504,6 +537,13 @@ void GDL90_Export()
 
     size = makeHeartbeat(buf, hasfix);
     GDL90_Out(buf, size);
+
+#if defined(ENABLE_UAT_UPLINK)
+    if (settings->rf_protocol == RF_PROTOCOL_ADSB_UAT) {
+      size = makeUplink(buf);
+      GDL90_Out(buf, size);
+    }
+#endif /* ENABLE_UAT_UPLINK */
 
 #if defined(DO_GDL90_FF_EXT)
     size = makeFFid(buf);

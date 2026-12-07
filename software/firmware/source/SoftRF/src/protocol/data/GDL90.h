@@ -89,6 +89,20 @@ typedef struct GDL90_Msg_HeartBeat {
 
 } __attribute__((packed)) GDL90_Msg_HeartBeat_t;
 
+/* Pass-Through interface */
+#define GDL90_UAT_UPLINK_MSG_ID 7
+#define GDL90_UAT_BASIC_MSG_ID  30
+#define GDL90_UAT_LONG_MSG_ID   31
+
+typedef struct GDL90_Msg_Uplink {
+
+  /* Time of Reception */
+  unsigned int ToR:24;
+
+  /* Uplink Payload */
+  uint8_t      Payload[432];
+
+} __attribute__((packed)) GDL90_Msg_Uplink_t;
 
 #define GDL90_OWNSHIP_MSG_ID  10
 #define GDL90_TRAFFIC_MSG_ID  20
