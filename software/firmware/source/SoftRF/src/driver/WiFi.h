@@ -27,7 +27,7 @@
 
 #define HOSTNAME            SOFTRF_IDENT
 #ifndef UDP_PACKET_BUFSIZE
-#define UDP_PACKET_BUFSIZE  256
+#define UDP_PACKET_BUFSIZE  768
 #endif
 #ifndef WIFI_STA_TIMEOUT
 #define WIFI_STA_TIMEOUT    10000

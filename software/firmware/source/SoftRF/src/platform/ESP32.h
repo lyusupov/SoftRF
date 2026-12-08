@@ -752,10 +752,6 @@ typedef void EPD_Task_t;
 extern const char *Hardware_Revision;
 #endif /* USE_EPAPER */
 
-#if defined(ENABLE_UAT_UPLINK)
-#define UDP_PACKET_BUFSIZE  768
-#endif /* ENABLE_UAT_UPLINK */
-
 #if defined(USE_SOFTSPI)
 #include <SoftSPI.h>
 extern  SoftSPI RadioSPI;
