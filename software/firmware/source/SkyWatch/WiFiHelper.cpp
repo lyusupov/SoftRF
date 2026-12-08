@@ -65,7 +65,7 @@ WiFiUDP Uni_Udp;
 
 unsigned int RFlocalPort = RELAY_SRC_PORT;      // local port to listen for UDP packets
 
-char UDPpacketBuffer[256]; // buffer to hold incoming and outgoing packets
+char UDPpacketBuffer[768]; // buffer to hold incoming and outgoing packets
 
 #if defined(POWER_SAVING_WIFI_TIMEOUT)
 static unsigned long WiFi_No_Clients_Time_ms = 0;

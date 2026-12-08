@@ -93,7 +93,7 @@ static void GDL90_Parse_Character(char c)
         gdl90_ringbuf[(gdl90buf_tail+1) % GDL90_RINGBUF_SIZE] == MSG_ID_HEARTBEAT) {
 
       unsigned char *buf = (unsigned char *) &message;
-      for (uint8_t i=0; i < msg_size; i++) {
+      for (uint16_t i=0; i < msg_size; i++) {
           buf[i] = gdl90_ringbuf[(gdl90buf_tail + i) % GDL90_RINGBUF_SIZE];
       }
 
@@ -117,7 +117,7 @@ static void GDL90_Parse_Character(char c)
         gdl90_ringbuf[(gdl90buf_tail+1) % GDL90_RINGBUF_SIZE] == MSG_ID_OWNSHIP_GEOMETRIC) {
 
       unsigned char *buf = (unsigned char *) &message;
-      for (uint8_t i=0; i < msg_size; i++) {
+      for (uint16_t i=0; i < msg_size; i++) {
           buf[i] = gdl90_ringbuf[(gdl90buf_tail + i) % GDL90_RINGBUF_SIZE];
       }
 
@@ -135,7 +135,7 @@ static void GDL90_Parse_Character(char c)
         gdl90_ringbuf[(gdl90buf_tail+1) % GDL90_RINGBUF_SIZE] == MSG_ID_TRAFFIC_REPORT) {
 
       unsigned char *buf = (unsigned char *) &message;
-      for (uint8_t i=0; i < msg_size; i++) {
+      for (uint16_t i=0; i < msg_size; i++) {
           buf[i] = gdl90_ringbuf[(gdl90buf_tail + i) % GDL90_RINGBUF_SIZE];
       }
 
@@ -192,7 +192,7 @@ static void GDL90_Parse_Character(char c)
         gdl90_ringbuf[(gdl90buf_tail+1) % GDL90_RINGBUF_SIZE] == MSG_ID_OWNSHIP_REPORT) {
 
       unsigned char *buf = (unsigned char *) &message;
-      for (uint8_t i=0; i < msg_size; i++) {
+      for (uint16_t i=0; i < msg_size; i++) {
           buf[i] = gdl90_ringbuf[(gdl90buf_tail + i) % GDL90_RINGBUF_SIZE];
       }
 
@@ -227,6 +227,21 @@ static void GDL90_Parse_Character(char c)
       }
     }
 
+    msg_size = 1 /* flag */ + 1 /* id */ + GDL90_MSG_LEN_UPLINK_DATA + 2 /* FC */ + 1 /* flag */;
+    gdl90buf_tail = gdl90buf_head - msg_size;
+    if (c == GDL90_FLAG_BYTE &&
+        gdl90_ringbuf[ gdl90buf_tail    % GDL90_RINGBUF_SIZE] == GDL90_FLAG_BYTE &&
+        gdl90_ringbuf[(gdl90buf_tail+1) % GDL90_RINGBUF_SIZE] == MSG_ID_UPLINK_DATA) {
+
+      unsigned char *buf = (unsigned char *) &message;
+      for (uint16_t i=0; i < msg_size; i++) {
+          buf[i] = gdl90_ringbuf[(gdl90buf_tail + i) % GDL90_RINGBUF_SIZE];
+      }
+
+      gdl90_escape_message_for_tx(&message, &escapedMsg);
+      GDL90_Out(escapedMsg.data, escapedMsg.length);
+    }
+
 #if defined(DO_GDL90_FF_EXT)
     msg_size = 1 /* flag */ + 1 /* id */ + GDL90_MSG_LEN_FOREFLIGHT + 2 /* FC */ + 1 /* flag */;
     gdl90buf_tail = gdl90buf_head - msg_size;
@@ -235,7 +250,7 @@ static void GDL90_Parse_Character(char c)
         gdl90_ringbuf[(gdl90buf_tail+1) % GDL90_RINGBUF_SIZE] == MSG_ID_FOREFLIGHT) {
 
       unsigned char *buf = (unsigned char *) &message;
-      for (uint8_t i=0; i < msg_size; i++) {
+      for (uint16_t i=0; i < msg_size; i++) {
           buf[i] = gdl90_ringbuf[(gdl90buf_tail + i) % GDL90_RINGBUF_SIZE];
       }
 
