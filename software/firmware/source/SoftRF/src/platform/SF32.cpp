@@ -71,7 +71,7 @@ settings_t *settings = &eeprom_block.field.settings;
 #endif /* EXCLUDE_EEPROM */
 
 #if defined(EXCLUDE_WIFI)
-char UDPpacketBuffer[256]; // Dummy definition to satisfy build sequence
+char UDPpacketBuffer[768]; // Dummy definition to satisfy build sequence
 #endif /* EXCLUDE_WIFI */
 
 char *dtostrf_workaround(double number, signed char width, unsigned char prec, char *s) {

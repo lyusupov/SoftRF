@@ -105,7 +105,7 @@ Adafruit_NeoPixel strip = Adafruit_NeoPixel(PIX_NUM, SOC_GPIO_PIN_LED,
 #endif /* EXCLUDE_LED_RING */
 
 #if defined(EXCLUDE_WIFI)
-char UDPpacketBuffer[256]; // Dummy definition to satisfy build sequence
+char UDPpacketBuffer[768]; // Dummy definition to satisfy build sequence
 #endif /* EXCLUDE_WIFI */
 
 #if defined(USE_SOFTSPI)
