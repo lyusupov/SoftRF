@@ -857,7 +857,7 @@ static void ESP32_setup()
 #elif defined(CONFIG_IDF_TARGET_ESP32S2)
     default:
       esp32_board   = ESP32_S2_T8_V1_1;
-#elif defined(CONFIG_IDF_TARGET_ESP32S3) || defined(CONFIG_IDF_TARGET_ESP32S31)
+#elif defined(CONFIG_IDF_TARGET_ESP32S3)
     case MakeFlashId(GIGADEVICE_ID, GIGADEVICE_GD25Q128):
     case MakeFlashId(XMC_ID, XMC_XM25UH128D):
       /* specific to psram_type=opi enabled custom build */
@@ -887,6 +887,9 @@ static void ESP32_setup()
     case MakeFlashId(ZBIT_ID, ZBIT_ZB25VQ128A): /* WT0132P4-A1 ESP32-P4NRW32 */
     default:
       esp32_board   = ESP32_P4_WT_DEVKIT;
+#elif defined(CONFIG_IDF_TARGET_ESP32S31)
+    default:
+      esp32_board   = ESP32_S31_DEVKIT;
 #else
     default:
 #endif
@@ -924,7 +927,7 @@ static void ESP32_setup()
 #endif /* ESP_IDF_VERSION_MAJOR */
 #elif defined(CONFIG_IDF_TARGET_ESP32S2)
     esp32_board      = ESP32_S2_T8_V1_1;
-#elif defined(CONFIG_IDF_TARGET_ESP32S3) || defined(CONFIG_IDF_TARGET_ESP32S31)
+#elif defined(CONFIG_IDF_TARGET_ESP32S3)
     switch (flash_id)
     {
     case MakeFlashId(GIGADEVICE_ID, GIGADEVICE_GD25Q128):
@@ -1045,6 +1048,13 @@ static void ESP32_setup()
     {
     default:
       esp32_board   = ESP32_H4_DEVKIT;
+      break;
+    }
+#elif defined(CONFIG_IDF_TARGET_ESP32S31)
+    switch (flash_id)
+    {
+    default:
+      esp32_board   = ESP32_S31_DEVKIT;
       break;
     }
 #endif /* CONFIG_IDF_TARGET_ESP32 */
@@ -1226,7 +1236,7 @@ static void ESP32_setup()
 
 #endif /* CONFIG_IDF_TARGET_ESP32S2 */
 
-#if defined(CONFIG_IDF_TARGET_ESP32S3) || defined(CONFIG_IDF_TARGET_ESP32S31)
+#if defined(CONFIG_IDF_TARGET_ESP32S3)
   } else if (hw_info.model == SOFTRF_MODEL_PRIME_MK3 ||
              esp32_board   == ESP32_S3_DEVKIT) {
     Wire1.begin(SOC_GPIO_PIN_S3_PMU_SDA , SOC_GPIO_PIN_S3_PMU_SCL);
@@ -2026,7 +2036,7 @@ static void ESP32_setup()
         WIRE_FINI(Wire1);
       }
     }
-#endif /* CONFIG_IDF_TARGET_ESP32S3-S31 */
+#endif /* CONFIG_IDF_TARGET_ESP32S3 */
 
 #if defined(CONFIG_IDF_TARGET_ESP32C2)
   } else if (esp32_board == ESP32_C2_DEVKIT) {
@@ -2352,6 +2362,26 @@ static void ESP32_setup()
     }
 #endif /* EXCLUDE_VOICE_MESSAGE */
 #endif /* CONFIG_IDF_TARGET_ESP32P4 */
+
+#if defined(CONFIG_IDF_TARGET_ESP32S31)
+  } else if (esp32_board == ESP32_S31_DEVKIT) {
+
+    hw_info.revision = 0;
+
+#if ARDUINO_USB_CDC_ON_BOOT
+    SerialOutput.begin(SERIAL_OUT_BR, SERIAL_OUT_BITS,
+                       SOC_GPIO_PIN_S31_CONS_RX,
+                       SOC_GPIO_PIN_S31_CONS_TX);
+    SerialOutput.setTxBufferSize(1024);
+#endif /* ARDUINO_USB_CDC_ON_BOOT */
+
+    lmic_pins.nss  = SOC_GPIO_PIN_S31_SS;
+    lmic_pins.rst  = SOC_GPIO_PIN_S31_RST;
+    lmic_pins.busy = SOC_GPIO_PIN_S31_BUSY;
+#if defined(USE_RADIOLIB) || defined(USE_RADIOHEAD)
+    lmic_pins.dio[0] = SOC_GPIO_PIN_S31_DIO;
+#endif /* USE_RADIOLIB || USE_RADIOHEAD */
+#endif /* CONFIG_IDF_TARGET_ESP32S31 */
   }
 
 #if defined(CONFIG_IDF_TARGET_ESP32S3)  || \
@@ -3982,7 +4012,7 @@ static void ESP32_loop()
       NTC_Time_Marker = millis();
     }
   }
-#endif /* CONFIG_IDF_TARGET_ESP32S3-S31 */
+#endif /* CONFIG_IDF_TARGET_ESP32S3 */
 
 #if defined(CONFIG_IDF_TARGET_ESP32P4)
   if (esp32_board == ESP32_P4_WT_DEVKIT ||
@@ -4189,7 +4219,7 @@ static void ESP32_fini(int reason)
 
   } else if (esp32_board == ESP32_LILYGO_T_TWR2) {
 
-#if defined(CONFIG_IDF_TARGET_ESP32S3) || defined(CONFIG_IDF_TARGET_ESP32S31)
+#if defined(CONFIG_IDF_TARGET_ESP32S3)
 #if defined(USE_NEOPIXELBUS_LIBRARY)
     TWR2_Pixel.SetPixelColor(0, LED_COLOR_BLACK);
     TWR2_Pixel.Show();
@@ -4198,7 +4228,7 @@ static void ESP32_fini(int reason)
     TWR2_Pixel.setPixelColor(0, LED_COLOR_BLACK);
     TWR2_Pixel.show();
 #endif /* USE_ADAFRUIT_NEO_LIBRARY */
-#endif /* CONFIG_IDF_TARGET_ESP32S3-S31 */
+#endif /* CONFIG_IDF_TARGET_ESP32S3 */
 
     switch (hw_info.pmu)
     {
@@ -4342,7 +4372,7 @@ static void ESP32_fini(int reason)
 
     pinMode(SOC_GPIO_PIN_M5_GNSS_RST,             INPUT);
 
-#if defined(CONFIG_IDF_TARGET_ESP32S3) || defined(CONFIG_IDF_TARGET_ESP32S31)
+#if defined(CONFIG_IDF_TARGET_ESP32S3)
     if (ESP32_has_gpio_extension) {
       pca9557->pinMode(SOC_EXPIO_PIN_M5_IO_EN,    INPUT);
       pca9557->pinMode(SOC_EXPIO_PIN_M5_EPD_EN,   INPUT);
@@ -4351,7 +4381,7 @@ static void ESP32_fini(int reason)
       pca9557->pinMode(SOC_EXPIO_LED_M5_RED,      INPUT);
       pca9557->pinMode(SOC_EXPIO_LED_M5_BLUE,     INPUT);
     }
-#endif /* CONFIG_IDF_TARGET_ESP32S3-S31 */
+#endif /* CONFIG_IDF_TARGET_ESP32S3 */
 
     WIRE_FINI(Wire1);
 
@@ -4451,14 +4481,14 @@ static void ESP32_fini(int reason)
 
 static void ESP32_reset()
 {
-#if defined(CONFIG_IDF_TARGET_ESP32S3) || defined(CONFIG_IDF_TARGET_ESP32S31)
+#if defined(CONFIG_IDF_TARGET_ESP32S3)
   if (esp32_board == ESP32_ELECROW_TN_M2 ||
       esp32_board == ESP32_ELECROW_TN_M5) {
     // pinMode(SOC_GPIO_PIN_BUZZER,       OUTPUT);
     // digitalWrite(SOC_GPIO_PIN_BUZZER,  LOW);
     gpio_hold_en((gpio_num_t) SOC_GPIO_PIN_BUZZER);
   }
-#endif /* CONFIG_IDF_TARGET_ESP32S3-S31 */
+#endif /* CONFIG_IDF_TARGET_ESP32S3 */
 
   ESP.restart();
 }
@@ -4771,12 +4801,12 @@ static void ESP32_Sound_tone(int hz, uint8_t volume)
       ledcWriteTone(LEDC_CHANNEL_BUZZER, hz);
       ledcWrite(LEDC_CHANNEL_BUZZER, volume == BUZZER_VOLUME_FULL ? 0xFF : 0x07);
     } else {
-#if defined(CONFIG_IDF_TARGET_ESP32S3) || defined(CONFIG_IDF_TARGET_ESP32S31)
+#if defined(CONFIG_IDF_TARGET_ESP32S3)
       if (esp32_board == ESP32_ELECROW_TN_M2 ||
           esp32_board == ESP32_ELECROW_TN_M5) {
         gpio_hold_dis((gpio_num_t) SOC_GPIO_PIN_BUZZER);
       }
-#endif /* CONFIG_IDF_TARGET_ESP32S3-S31 */
+#endif /* CONFIG_IDF_TARGET_ESP32S3 */
 
       ledcWriteTone(LEDC_CHANNEL_BUZZER, 0); // off
 
@@ -5302,7 +5332,7 @@ static void ESP32_SPI_begin()
                 SOC_GPIO_PIN_T8_S2_MOSI, SOC_GPIO_PIN_T8_S2_SS);
       break;
 #endif /* CONFIG_IDF_TARGET_ESP32S2 */
-#if defined(CONFIG_IDF_TARGET_ESP32S3) || defined(CONFIG_IDF_TARGET_ESP32S31)
+#if defined(CONFIG_IDF_TARGET_ESP32S3)
     case ESP32_S3_DEVKIT:
     case ESP32_TTGO_T_BEAM_SUPREME:
     case ESP32_ELECROW_TN_M2:
@@ -5338,7 +5368,7 @@ static void ESP32_SPI_begin()
       SPI.begin(SOC_GPIO_PIN_1W_SCK,  SOC_GPIO_PIN_1W_MISO,
                 SOC_GPIO_PIN_1W_MOSI, SOC_GPIO_PIN_1W_SS);
       break;
-#endif /* CONFIG_IDF_TARGET_ESP32S3-S31 */
+#endif /* CONFIG_IDF_TARGET_ESP32S3 */
 #if defined(CONFIG_IDF_TARGET_ESP32C2)
     case ESP32_C2_DEVKIT:
       SPI.begin(SOC_GPIO_PIN_C2_SCK,  SOC_GPIO_PIN_C2_MISO,
@@ -5385,6 +5415,12 @@ static void ESP32_SPI_begin()
                 SOC_GPIO_PIN_TDP4_MOSI, SOC_GPIO_PIN_TDP4_SS);
       break;
 #endif /* CONFIG_IDF_TARGET_ESP32P4 */
+#if defined(CONFIG_IDF_TARGET_ESP32S31)
+    case ESP32_S31_DEVKIT:
+      SPI.begin(SOC_GPIO_PIN_S31_SCK,  SOC_GPIO_PIN_S31_MISO,
+                SOC_GPIO_PIN_S31_MOSI, SOC_GPIO_PIN_S31_SS);
+      break;
+#endif /* CONFIG_IDF_TARGET_ESP32S31 */
     default:
 #if defined(USE_SOFTSPI)
       RadioSPI.begin();
@@ -5446,7 +5482,7 @@ static void ESP32_swSer_begin(unsigned long baud)
                            SOC_GPIO_PIN_T8_S2_GNSS_RX,
                            SOC_GPIO_PIN_T8_S2_GNSS_TX);
 #endif /* CONFIG_IDF_TARGET_ESP32S2 */
-#if defined(CONFIG_IDF_TARGET_ESP32S3) || defined(CONFIG_IDF_TARGET_ESP32S31)
+#if defined(CONFIG_IDF_TARGET_ESP32S3)
     } else if (hw_info.model == SOFTRF_MODEL_PRIME_MK3) {
       Serial.println(F("INFO: TTGO T-Beam Supreme is detected."));
       Serial_GNSS_In.begin(baud, SERIAL_IN_BITS,
@@ -5522,7 +5558,7 @@ static void ESP32_swSer_begin(unsigned long baud)
       Serial.println(F("INFO: LilyGO T-Beam 1W is detected."));
       Serial_GNSS_In.begin(baud, SERIAL_IN_BITS,
                            SOC_GPIO_PIN_1W_GNSS_RX, SOC_GPIO_PIN_1W_GNSS_TX);
-#endif /* CONFIG_IDF_TARGET_ESP32S3-S31 */
+#endif /* CONFIG_IDF_TARGET_ESP32S3 */
 #if defined(CONFIG_IDF_TARGET_ESP32C2)
     } else if (esp32_board == ESP32_C2_DEVKIT) {
       Serial.println(F("INFO: ESP32-C2 DevKit is detected."));
@@ -5570,6 +5606,12 @@ static void ESP32_swSer_begin(unsigned long baud)
         Serial_GNSS_In.updateBaudRate(baud);
       }
 #endif /* CONFIG_IDF_TARGET_ESP32P4 */
+#if defined(CONFIG_IDF_TARGET_ESP32S31)
+    } else if (esp32_board == ESP32_S31_DEVKIT) {
+      Serial.println(F("INFO: ESP32-S31 DevKit is detected."));
+      Serial_GNSS_In.begin(baud, SERIAL_IN_BITS,
+                           SOC_GPIO_PIN_S31_GNSS_RX, SOC_GPIO_PIN_S31_GNSS_TX);
+#endif /* CONFIG_IDF_TARGET_ESP32S31 */
     } else {
       /* open Standalone's GNSS port */
       Serial_GNSS_In.begin(baud, SERIAL_IN_BITS,
@@ -5976,7 +6018,7 @@ static byte ESP32_Display_setup()
 
     /* SSD1306 or SH1106 I2C OLED probing */
     if (false) {
-#if defined(CONFIG_IDF_TARGET_ESP32S3) || defined(CONFIG_IDF_TARGET_ESP32S31)
+#if defined(CONFIG_IDF_TARGET_ESP32S3)
     } else if (esp32_board == ESP32_S3_DEVKIT) {
       Wire.begin(SOC_GPIO_PIN_S3_SDA, SOC_GPIO_PIN_S3_SCL);
       Wire.beginTransmission(SSD1306_OLED_I2C_ADDR);
@@ -6051,7 +6093,7 @@ static byte ESP32_Display_setup()
         u8x8 = new U8X8_SSD1306_128X64_NONAME_2ND_HW_I2C(SOC_GPIO_PIN_EHUB_OLED_RST); // &u8x8_ebyte;
         rval = DISPLAY_OLED_TTGO;
       }
-#endif /* CONFIG_IDF_TARGET_ESP32S3-S31 */
+#endif /* CONFIG_IDF_TARGET_ESP32S3 */
 #if defined(CONFIG_IDF_TARGET_ESP32P4)
     } else if (esp32_board == ESP32_P4_WT_DEVKIT) {
       Wire.begin(SOC_GPIO_PIN_P4_SDA, SOC_GPIO_PIN_P4_SCL);
@@ -6082,6 +6124,21 @@ static byte ESP32_Display_setup()
         WIRE_FINI(Wire);
       }
 #endif /* CONFIG_IDF_TARGET_ESP32C5 */
+#if defined(CONFIG_IDF_TARGET_ESP32S31)
+    } else if (esp32_board == ESP32_S31_DEVKIT) {
+      Wire.begin(SOC_GPIO_PIN_S31_SDA, SOC_GPIO_PIN_S31_SCL);
+      Wire.beginTransmission(SSD1306_OLED_I2C_ADDR);
+      has_oled = (Wire.endTransmission() == 0);
+      if (has_oled) {
+        rval = ESP32_OLED_ident(&Wire);
+        if (rval == DISPLAY_OLED_1_3) {
+          u8x8 = new U8X8_SH1106_128X64_NONAME_HW_I2C(U8X8_PIN_NONE);
+        } else {
+          u8x8 = new U8X8_SSD1306_128X64_NONAME_HW_I2C(U8X8_PIN_NONE);
+        }
+        WIRE_FINI(Wire);
+      }
+#endif /* CONFIG_IDF_TARGET_ESP32S31 */
     } else if (GPIO_21_22_are_busy) {
       if (hw_info.model == SOFTRF_MODEL_PRIME_MK2 && hw_info.revision >= 8) {
         Wire1.begin(TTGO_V2_OLED_PIN_SDA , TTGO_V2_OLED_PIN_SCL);
@@ -7165,7 +7222,7 @@ static bool ESP32_Baro_setup()
     Wire.setPins(SOC_GPIO_PIN_T8_S2_SDA, SOC_GPIO_PIN_T8_S2_SCL);
 
 #endif /* CONFIG_IDF_TARGET_ESP32S2 */
-#if defined(CONFIG_IDF_TARGET_ESP32S3) || defined(CONFIG_IDF_TARGET_ESP32S31)
+#if defined(CONFIG_IDF_TARGET_ESP32S3)
   } else if (esp32_board == ESP32_S3_DEVKIT ||
              esp32_board == ESP32_TTGO_T_BEAM_SUPREME) {
 
@@ -7205,7 +7262,7 @@ static bool ESP32_Baro_setup()
 
     Wire.setPins(SOC_GPIO_PIN_EHUB_SDA, SOC_GPIO_PIN_EHUB_SCL);
 
-#endif /* CONFIG_IDF_TARGET_ESP32S3-S31 */
+#endif /* CONFIG_IDF_TARGET_ESP32S3 */
 #if defined(CONFIG_IDF_TARGET_ESP32C2)
   } else if (esp32_board == ESP32_C2_DEVKIT) {
 
@@ -7264,6 +7321,17 @@ static bool ESP32_Baro_setup()
     TDP4_IIC_0.setPins(SOC_GPIO_PIN_TDP4_SDA_1, SOC_GPIO_PIN_TDP4_SCL_1);
 
 #endif /* CONFIG_IDF_TARGET_ESP32P4 */
+#if defined(CONFIG_IDF_TARGET_ESP32S31)
+  } else if (esp32_board == ESP32_S31_DEVKIT) {
+#if 0
+    if ((hw_info.rf != RF_IC_SX1276 && hw_info.rf != RF_IC_SX1262) ||
+        RF_SX12XX_RST_is_connected) {
+      return false;
+    }
+#endif
+    Wire.setPins(SOC_GPIO_PIN_S31_SDA, SOC_GPIO_PIN_S31_SCL);
+
+#endif /* CONFIG_IDF_TARGET_ESP32S31 */
   } else if (hw_info.model != SOFTRF_MODEL_PRIME_MK2) {
 
     if ((hw_info.rf != RF_IC_SX1276 && hw_info.rf != RF_IC_SX1262) ||

@@ -333,6 +333,10 @@ OEM|Model(s)
 
 ![](https://github.com/lyusupov/SoftRF/raw/master/documents/images/Badge-31.jpg)
 
+* [**Prime Edition Mark IV**](https://github.com/lyusupov/SoftRF/wiki/Prime-Edition-MkIV) ![](https://github.com/lyusupov/SoftRF/raw/master/documents/images/new-icon.jpg)
+
+![](https://github.com/lyusupov/SoftRF/raw/master/documents/images/Prime4-3.jpg)
+
 * [**Prime Edition Mark III**](https://github.com/lyusupov/SoftRF/wiki/Prime-Edition-MkIII) ![](https://github.com/lyusupov/SoftRF/raw/master/documents/images/hot_icon.jpg)
 
 ![](https://github.com/lyusupov/SoftRF/raw/master/documents/images/Prime3-4.jpg)
@@ -345,6 +349,13 @@ OEM|Model(s)
 
 <p><img src="https://github.com/lyusupov/SoftRF/raw/master/documents/images/Handheld-4.jpg" width="600"></p>
 
+* [**Stylus Edition**](https://github.com/lyusupov/SoftRF/wiki/Stylus-Edition) ![](https://github.com/lyusupov/SoftRF/raw/master/documents/images/new-icon.jpg)
+
+<img width="800" height="476" alt="Stylus-1" src="https://github.com/user-attachments/assets/0c45a01b-6d6c-4d93-b3eb-597b2d7d373f" />
+
+<br>
+<br>
+
 * [**Concorde Edition**](https://github.com/lyusupov/SoftRF/wiki/Concorde-Edition)&nbsp;![](https://github.com/lyusupov/SoftRF/raw/master/documents/images/new-icon.jpg)
 
 <p><img src="https://github.com/user-attachments/assets/7cc81eee-0940-497c-b4f2-1635fe507958" width="600"></p>
@@ -352,6 +363,10 @@ OEM|Model(s)
 * [**Card Edition Mark III**](https://github.com/lyusupov/SoftRF/wiki/Card-Edition-MkIII) ![](https://github.com/lyusupov/SoftRF/raw/master/documents/images/new-icon.jpg)
 
 ![](https://github.com/lyusupov/SoftRF/raw/master/documents/images/Card3-1.jpg)
+
+* [**Card Edition Mark II**](https://github.com/lyusupov/SoftRF/wiki/Card-Edition-MkII) ![](https://github.com/lyusupov/SoftRF/raw/master/documents/images/new-icon.jpg)
+
+![](https://github.com/lyusupov/SoftRF/raw/master/documents/images/Card2-1.jpg)
 
 * [**Retro Edition Mark II**](https://github.com/lyusupov/SoftRF/wiki/Retro-Edition-MkII)&nbsp;![](https://github.com/lyusupov/SoftRF/raw/master/documents/images/new-icon.jpg)
 
