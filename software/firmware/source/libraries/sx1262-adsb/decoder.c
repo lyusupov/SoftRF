@@ -8,9 +8,11 @@
 #include <stdlib.h>
 #include <string.h>
 #ifdef ESP_PLATFORM
-#include "esp_heap_caps.h"
-#include "esp_memory_utils.h"
-#endif
+#include <esp_heap_caps.h>
+#if defined(ESP_IDF_VERSION_MAJOR) && ESP_IDF_VERSION_MAJOR >= 5
+#include <esp_memory_utils.h>
+#endif /* ESP_IDF_VERSION_MAJOR */
+#endif /* ESP_PLATFORM */
 
 #include "demod/preamble.c"
 #include "demod/sequence.c"
