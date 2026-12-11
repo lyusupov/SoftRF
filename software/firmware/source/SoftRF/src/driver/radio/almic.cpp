@@ -146,19 +146,33 @@ static bool sx1276_probe()
 
 #if defined(USE_BASICMAC)
 
-#define SX126X_CMD_WRITE_REGISTER       0x0D
-#define SX126X_CMD_READ_REGISTER        0x1D
-#define SX126X_CMD_PRAM_UPDATE          0xD9
+#define SX126X_CMD_WRITE_REGISTER           0x0D
+#define SX126X_CMD_READ_REGISTER            0x1D
+#define SX126X_CMD_SET_RX                   0x82
+#define SX126X_CMD_PRAM_UPDATE              0xD9
+#define SX126X_CMD_SET_SPECTR_SCAN_PARAMS   0x9B
 
-#define SX126X_REG_VERSION_STRING       0x0320
-#define SX126X_REG_PATCH_UPDATE_ENABLE  0x0610
-#define SX126X_REG_LORASYNCWORDLSB      0x0741
-#define SX126X_REG_PATCH_MEMORY_BASE    0x8000
+#define SX126X_REG_VERSION_STRING           0x0320
+#define SX126X_REG_SPECTRAL_SCAN_RESULT     0x0401
+#define SX126X_REG_PATCH_UPDATE_ENABLE      0x0610
+#define SX126X_REG_LORASYNCWORDLSB          0x0741
+#define SX126X_REG_SPECTRAL_SCAN_STATUS     0x07CD
+#define SX126X_REG_RSSI_AVG_WINDOW          0x089B
+#define SX126X_REG_PATCH_MEMORY_BASE        0x8000
 
-#define SX126X_DEF_LORASYNCWORDLSB      0x24
-#define SX126X_PATCH_UPDATE_DISABLED    0b00000000
-#define SX126X_PATCH_UPDATE_ENABLED     0b00010000
+#define SX126X_DEF_LORASYNCWORDLSB          0x24
+#define SX126X_PATCH_UPDATE_DISABLED        0b00000000
+#define SX126X_PATCH_UPDATE_ENABLED         0b00010000
 
+#define SX126X_RX_TIMEOUT_NONE              0x000000
+#define SX126X_RX_TIMEOUT_INF               0xFFFFFF
+
+#define SX126X_SPECTRAL_SCAN_NONE           0x00
+#define SX126X_SPECTRAL_SCAN_ONGOING        0x0F
+#define SX126X_SPECTRAL_SCAN_ABORTED        0xF0
+#define SX126X_SPECTRAL_SCAN_COMPLETED      0xFF
+
+#define SX126X_SPECTRAL_SCAN_RES_SIZE       (33)
 
 static void sx1262_ReadRegs(uint16_t addr, uint8_t* data, uint8_t len) {
   hal_spi_select(1);
@@ -264,6 +278,59 @@ const uint32_t sx126x_patch[] PROGMEM = {
     0x16a901, 0x16a801, 0x16a501, 0x16a401, 0x23ffff, 0x0eacf7,
     0x0eabff, 0x23ffff
 };
+
+static void sx1262_setRx(uint32_t timeout) {
+  const uint8_t data[] = { (uint8_t)((timeout >> 16) & 0xFF),
+                           (uint8_t)((timeout >>  8) & 0xFF),
+                           (uint8_t)(timeout         & 0xFF) };
+  hal_spi_select(1);
+  hal_pin_busy_wait();
+  hal_spi(SX126X_CMD_SET_RX);
+  for (uint8_t i = 0; i < sizeof(data); i++) {
+      hal_spi(data[i]);
+  }
+  hal_spi_select(0);
+}
+
+static void sx1262_SS_Start(uint16_t numSamples, uint8_t window, uint8_t interval) {
+  // set the RSSI window size
+  sx1262_WriteReg(SX126X_REG_RSSI_AVG_WINDOW, window);
+
+  // start Rx with infinite timeout
+  sx1262_setRx(SX126X_RX_TIMEOUT_INF);
+
+  // now set the actual spectral scan parameters
+  const uint8_t data[3] = { (uint8_t)((numSamples >> 8) & 0xFF), (uint8_t)(numSamples & 0xFF), interval };
+  hal_spi_select(1);
+  hal_pin_busy_wait();
+  hal_spi(SX126X_CMD_SET_SPECTR_SCAN_PARAMS);
+  for (uint8_t i = 0; i < sizeof(data); i++) {
+      hal_spi(data[i]);
+  }
+  hal_spi_select(0);
+}
+
+static bool sx1262_SS_GetStatus() {
+  uint8_t status = sx1262_ReadReg(SX126X_REG_SPECTRAL_SCAN_STATUS);
+
+  if(status == SX126X_SPECTRAL_SCAN_COMPLETED) {
+    return(true);
+  }
+
+  return(false);
+}
+
+static void sx1262_SS_GetResult(uint16_t* results) {
+  // read the raw results
+  uint8_t data[2*SX126X_SPECTRAL_SCAN_RES_SIZE];
+
+  sx1262_ReadRegs(SX126X_REG_SPECTRAL_SCAN_RESULT, data, 2*SX126X_SPECTRAL_SCAN_RES_SIZE);
+
+  // convert it
+  for(uint8_t i = 0; i < SX126X_SPECTRAL_SCAN_RES_SIZE; i++) {
+    results[i] = ((uint16_t)data[i*2] << 8) | ((uint16_t)data[i*2 + 1]);
+  }
+}
 
 /*
  * The little CPU inside the SX1262 can read its RSSI register much faster
