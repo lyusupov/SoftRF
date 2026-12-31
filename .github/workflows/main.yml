@@ -564,7 +564,7 @@ jobs:
           if [[ "$BOARD" =~ "WCH:ch32v:" ]]; then
             arduino --pref "boardsmanager.additional.urls=https://github.com/openwch/board_manager_files/raw/main/package_ch32v_index.json" --save-prefs ;
             # arduino --install-boards WCH:ch32v:1.0.4 ;
-            arduino --install-boards WCH:ch32v:1.0.7 ;
+            arduino --install-boards WCH:ch32v:1.0.8 ;
             arduino --board $BOARD --save-prefs ;
             arduino --pref "custom_clock=CH32V30x_EVT_144MHz_HSE"  --save-prefs ;
             arduino --pref "custom_rtlib=CH32V30x_EVT_nanofp"      --save-prefs ;
